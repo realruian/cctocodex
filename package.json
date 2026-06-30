@@ -1,0 +1,38 @@
+{
+  "name": "cctocodex",
+  "version": "0.1.0",
+  "description": "CLI to audit and migrate Claude Code configuration to Codex.",
+  "main": "./src/index.js",
+  "bin": {
+    "cctocodex": "./bin/cctocodex.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check bin/cctocodex.js && node --check src/index.js && node --check src/scan.js && node --check src/plan.js && node --check src/writer.js && node --check src/report.js && node --check src/doctor.js && node --check test/migration.test.js"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "migration",
+    "mcp",
+    "skills"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/realruian/cctocodex.git"
+  },
+  "bugs": {
+    "url": "https://github.com/realruian/cctocodex/issues"
+  },
+  "homepage": "https://github.com/realruian/cctocodex#readme",
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
