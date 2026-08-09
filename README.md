@@ -1,49 +1,46 @@
 # cctocodex
 
-把本机 Claude Code 配置迁移到 Codex 的保守型 CLI。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-`cctocodex` 会扫描 Claude Code 的项目级和个人级配置，生成 Codex 迁移计划，并在确认后写入 Codex 兼容文件。它优先保证可审计、可回滚、不过度迁移，而不是盲目把所有配置硬转过去。
+A conservative CLI for migrating local Claude Code configuration to Codex.
 
-## 适合谁用
+`cctocodex` scans project-level and user-level Claude Code configuration, creates an auditable Codex migration plan, and writes compatible files only after explicit confirmation. It favors reviewability, backups, and a safe subset over blindly translating every setting.
 
-- 正在从 Claude Code 切到 Codex 的用户
-- 已经积累了 `CLAUDE.md`、Skills、MCP、Hooks 的 Claude Code 用户
-- 想先审计迁移影响，再决定是否写入 Codex 配置的人
-- 想把 Claude Code 项目规则转换为 Codex `AGENTS.md` 的团队
+## Who it is for
 
-## 功能
+- People moving from Claude Code to Codex.
+- Existing Claude Code users with `CLAUDE.md`, Skills, MCP servers, or Hooks.
+- Teams that want to review migration impact before writing Codex configuration.
+- Projects that need to convert Claude Code instructions into Codex `AGENTS.md` files.
 
-- 扫描项目级和个人级 Claude Code 配置
-- 生成迁移计划，不默认写入
-- 把 `CLAUDE.md` / `.claude/rules/*.md` 合并迁移到 `AGENTS.md`
-- 把 Claude Code Skills 复制到 Codex 可发现的 `.agents/skills`
-- 把安全子集的 MCP 配置迁移到 Codex `config.toml`
-- 把安全子集的 Claude command hooks 转换为 `.codex/hooks.json`
-- 跳过不确定或可能扩大权限的配置，并在报告中说明原因
-- 写入前自动备份已有目标文件
-- 支持 JSON 输出，便于接入脚本或 CI
+## Features
 
-## 安装
+- Scan project-level and user-level Claude Code configuration.
+- Generate a migration plan without writing by default.
+- Merge `CLAUDE.md` and `.claude/rules/*.md` into `AGENTS.md`.
+- Copy Claude Code Skills into the Codex-discoverable `.agents/skills` directory.
+- Migrate a safe subset of MCP configuration into Codex `config.toml`.
+- Convert a safe subset of Claude command hooks into `.codex/hooks.json`.
+- Skip uncertain or permission-expanding configuration and explain why.
+- Back up existing destination files before writing.
+- Emit JSON for scripts or CI systems.
 
-### 从 GitHub 全局安装
+## Installation
+
+### Install globally from GitHub
 
 ```bash
 npm install -g github:realruian/cctocodex
-```
-
-安装后：
-
-```bash
 cctocodex --help
 ```
 
-### 临时运行
+### Run without installing
 
 ```bash
 npx github:realruian/cctocodex scan
 ```
 
-### 本地开发安装
+### Local development installation
 
 ```bash
 git clone https://github.com/realruian/cctocodex.git
@@ -52,43 +49,43 @@ npm link
 cctocodex --help
 ```
 
-## 快速开始
+## Quick start
 
-先扫描，不写任何文件：
+Start with a read-only inventory:
 
 ```bash
 cctocodex scan
 ```
 
-生成迁移计划：
+Build a migration plan:
 
 ```bash
 cctocodex plan
 ```
 
-把迁移结果写到预览目录，方便人工检查：
+Write the plan to a preview directory for manual review:
 
 ```bash
 cctocodex plan --out .cctocodex/preview
 ```
 
-检查迁移兼容性：
+Check compatibility and skipped items:
 
 ```bash
 cctocodex doctor
 ```
 
-确认无误后执行写入：
+After reviewing the plan, apply it explicitly:
 
 ```bash
 cctocodex apply --yes
 ```
 
-## 命令
+## Commands
 
 ### `scan`
 
-扫描 Claude Code 配置并输出清单。
+Inventory Claude Code configuration without writing files.
 
 ```bash
 cctocodex scan
@@ -98,7 +95,7 @@ cctocodex scan --cwd /path/to/project
 
 ### `plan`
 
-生成 Codex 迁移计划。默认只打印计划，不写入目标配置。
+Create a Codex migration plan. It prints the plan by default and writes only when `--out` is provided.
 
 ```bash
 cctocodex plan
@@ -108,7 +105,7 @@ cctocodex plan --out .cctocodex/preview
 
 ### `doctor`
 
-检查计划中是否有不兼容、跳过或需要人工处理的项目。
+Report incompatible, skipped, or manually reviewed parts of the plan.
 
 ```bash
 cctocodex doctor
@@ -117,97 +114,91 @@ cctocodex doctor --json
 
 ### `apply`
 
-执行写入。必须显式传入 `--yes`。
+Write migrated files. The command refuses to run unless `--yes` is provided.
 
 ```bash
 cctocodex apply --yes
 ```
 
-已有目标文件会先备份为：
+Existing destination files are backed up as:
 
 ```text
 <filename>.bak.<timestamp>
 ```
 
-## 参数
+## Options
 
-```bash
---cwd DIR             要扫描的项目目录，默认当前目录
---claude-home DIR     Claude 配置目录，默认 ~/.claude
---codex-home DIR      Codex 配置目录，默认 ~/.codex
---project-only        只迁移项目级配置
---user-only           只迁移个人级配置
---json                输出机器可读 JSON
---out DIR             写入预览目录，仅用于 plan
---yes, -y             确认执行 apply
---help, -h            显示帮助
+```text
+--cwd DIR             Project directory to scan; defaults to the current directory
+--claude-home DIR     Claude configuration directory; defaults to ~/.claude
+--codex-home DIR      Codex configuration directory; defaults to ~/.codex
+--project-only        Migrate project-level configuration only
+--user-only           Migrate user-level configuration only
+--json                Emit machine-readable JSON
+--out DIR             Write a preview directory; available for plan
+--yes, -y             Confirm apply
+--help, -h            Show help
 ```
 
-`--project-only` 和 `--user-only` 不能同时使用。
+`--project-only` and `--user-only` cannot be used together.
 
-## 迁移映射
+## Migration map
 
-| Claude Code 来源 | Codex 目标 | 状态 |
+| Claude Code source | Codex destination | Result |
 | --- | --- | --- |
-| `CLAUDE.md` | `AGENTS.md` | 迁移 |
-| `.claude/CLAUDE.md` | `AGENTS.md` | 迁移 |
-| `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | 迁移 |
-| `.claude/rules/*.md` | `AGENTS.md` 分段 | 迁移 |
-| `.claude/skills/*` | `.agents/skills/*` | 复制 |
-| `~/.claude/skills/*` | `~/.agents/skills/*` | 复制 |
-| `.mcp.json` | `.codex/config.toml` | 迁移安全子集 |
-| `~/.claude.json` MCP servers | `~/.codex/config.toml` | 迁移安全子集 |
-| Claude command hooks | `.codex/hooks.json` | 迁移安全子集 |
+| `CLAUDE.md` | `AGENTS.md` | Migrated |
+| `.claude/CLAUDE.md` | `AGENTS.md` | Migrated |
+| `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | Migrated |
+| `.claude/rules/*.md` | Sections in `AGENTS.md` | Migrated |
+| `.claude/skills/*` | `.agents/skills/*` | Copied |
+| `~/.claude/skills/*` | `~/.agents/skills/*` | Copied |
+| `.mcp.json` | `.codex/config.toml` | Safe subset migrated |
+| MCP servers in `~/.claude.json` | `~/.codex/config.toml` | Safe subset migrated |
+| Claude command hooks | `.codex/hooks.json` | Safe subset migrated |
 
-## 会跳过什么
+## What is skipped
 
-这些配置会被识别，但不会自动迁移：
+The following configuration is detected but not migrated automatically:
 
-- Claude Code slash commands
-- `command` 之外的 hook handler
-- async hooks
-- 带 Claude `if` 过滤器的 hooks
-- Codex 当前不支持的 hook events
-- MCP `sse` / `ws` transport
-- MCP `headersHelper`
-- 复杂 OAuth 配置
-- 静态敏感 header，例如 `Authorization`
-- session、history、auto memory、plugins、subagents、output styles、workflows
+- Claude Code slash commands.
+- Hook handlers other than `command`.
+- Async hooks.
+- Hooks with Claude `if` filters.
+- Hook events unsupported by the current Codex format.
+- MCP `sse` or `ws` transports.
+- MCP `headersHelper` configuration.
+- Complex OAuth configuration.
+- Static sensitive headers such as `Authorization`.
+- Sessions, history, auto memory, plugins, subagents, output styles, and workflows.
 
-跳过项会显示在：
+Skipped items appear in `cctocodex plan`, `cctocodex doctor`, and `MIGRATION_REPORT.md`.
 
-- `cctocodex plan`
-- `cctocodex doctor`
-- `MIGRATION_REPORT.md`
+## Safety model
 
-## 安全模型
+- `scan` never writes files.
+- `plan` does not write destination configuration by default.
+- `doctor` never writes files.
+- `apply` refuses to run without `--yes`.
+- Existing files receive timestamped backups before replacement.
+- Static sensitive MCP headers are not migrated automatically.
+- Sensitive header values are not printed in reports.
+- Hooks with conditional filters are skipped to avoid expanding their execution scope.
 
-`cctocodex` 的默认行为是保守的：
+## Examples
 
-- `scan` 不写文件
-- `plan` 默认不写目标文件
-- `doctor` 不写文件
-- `apply` 没有 `--yes` 会拒绝执行
-- 写入已有文件前会创建时间戳备份
-- 静态敏感 MCP headers 不会自动迁移
-- 不会把检测到的敏感 header 值打印到报告里
-- 带条件过滤的 hook 会跳过，避免扩大执行范围
-
-## 示例
-
-只看当前项目配置：
+Inspect only the current project:
 
 ```bash
 cctocodex scan --project-only
 ```
 
-只迁移个人配置：
+Preview only user-level migration:
 
 ```bash
 cctocodex plan --user-only --out .cctocodex/user-preview
 ```
 
-指定 Claude 和 Codex 配置目录：
+Use custom configuration directories:
 
 ```bash
 cctocodex plan \
@@ -215,43 +206,43 @@ cctocodex plan \
   --codex-home ~/.codex
 ```
 
-输出 JSON 给脚本消费：
+Produce JSON for another script:
 
 ```bash
 cctocodex doctor --json
 ```
 
-## 发布和分享
+## Distribution
 
-这个项目发布到 GitHub 后，别人可以这样使用：
+Until the package is published to npm, users can install it directly from GitHub:
 
 ```bash
 npm install -g github:realruian/cctocodex
 cctocodex scan
 ```
 
-也可以不安装直接运行：
+It can also run without a global installation:
 
 ```bash
 npx github:realruian/cctocodex plan
 ```
 
-如果后续发布到 npm，可以把安装方式简化为：
+After a future npm release, the installation command can become:
 
 ```bash
 npm install -g cctocodex
 ```
 
-## 开发
+## Development
 
-要求 Node.js 18 或更高版本。
+Requires Node.js 18 or newer.
 
 ```bash
 npm run check
 npm test
 ```
 
-本地调试：
+Run the CLI directly while developing:
 
 ```bash
 node bin/cctocodex.js scan
@@ -259,20 +250,15 @@ node bin/cctocodex.js plan --out .cctocodex/preview
 node bin/cctocodex.js doctor
 ```
 
-## 当前状态
+## Project status
 
-`cctocodex` 仍处于早期版本。建议迁移前先运行：
+`cctocodex` is still an early-stage project. Always inspect a preview before applying a migration:
 
 ```bash
 cctocodex plan --out .cctocodex/preview
-```
-
-人工检查预览结果后，再执行：
-
-```bash
 cctocodex apply --yes
 ```
 
 ## License
 
-MIT
+[MIT](LICENSE)
